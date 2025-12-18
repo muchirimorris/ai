@@ -85,12 +85,10 @@ class SelfDrivingCarAgent:
         weights_card = ttk.LabelFrame(left_panel, text="⚖️ Utility Weights", padding="15")
         weights_card.pack(fill=tk.X, pady=(0, 15))
         
-        weights = [
-            ("Collision", "collision", -2000, 0, self.danger_color),
-            ("Waiting", "waiting", -50, 0, self.warning_color),
-            ("Traffic Flow", "traffic_flow", 0, 100, self.success_color),
-            ("Smoothness", "smoothness", 0, 100, self.secondary_color)
-        ]
+        weights = [("Collision", "collision", -2000, 0, self.danger_color),
+                  ("Waiting", "waiting", -50, 0, self.warning_color),
+                  ("Traffic Flow", "flow", 0, 100, self.success_color),
+                  ("Smoothness", "smooth", 0, 100, self.secondary_color)]
         
         self.weight_vars = {}
         for i, (label, name, from_val, to_val, color) in enumerate(weights):
@@ -179,26 +177,15 @@ class SelfDrivingCarAgent:
         for _ in range(random.randint(2, 4)):
             side = random.choice(["north", "south", "east", "west"])
             if side == "north":
-                self.other_cars.append({
-                    "x": random.randint(150, 250),
-                    "y": random.randint(300, 350),
-                    "speed": random.uniform(2, 4),
-                    "direction": "south"
-                })
+                self.other_cars.append({"x": random.randint(150, 250), "y": random.randint(300, 350),
+                                       "speed": random.uniform(2, 4), "direction": "south"})
             elif side == "south":
-                self.other_cars.append({
-                    "x": random.randint(150, 250),
-                    "y": random.randint(50, 100),
-                    "speed": random.uniform(2, 4),
-                    "direction": "north"
-                })
+                self.other_cars.append({"x": random.randint(150, 250), "y": random.randint(50, 100),
+                                       "speed": random.uniform(2, 4), "direction": "north"})
         
         for _ in range(random.randint(1, 3)):
-            self.pedestrians.append({
-                "x": random.randint(150, 250),
-                "y": random.randint(150, 250),
-                "crossing": random.choice([True, False])
-            })
+            self.pedestrians.append({"x": random.randint(150, 250), "y": random.randint(150, 250),
+                                    "crossing": random.choice([True, False])})
         
         self.traffic_light = random.choice(["RED", "GREEN"])
         self.car_x = 50
@@ -344,33 +331,22 @@ class SelfDrivingCarAgent:
         self.intersection_canvas.create_oval(370, 330, 400, 360, fill=color, outline='white', width=2)
         self.intersection_canvas.create_text(385, 310, text=self.traffic_light, font=("Arial", 10, "bold"), fill='white')
         
-        self.intersection_canvas.create_rectangle(
-            self.car_x, self.car_y,
-            self.car_x + self.car_size, self.car_y + self.car_size,
-            fill="#f1c40f", outline="white", width=2
-        )
+        self.intersection_canvas.create_rectangle(self.car_x, self.car_y, self.car_x + self.car_size,
+                                                 self.car_y + self.car_size, fill="#f1c40f", outline="white", width=2)
         
         action_colors = {"STOP": "#e74c3c", "SLOW": "#f39c12", "MOVE": "#2ecc71"}
-        self.intersection_canvas.create_oval(
-            self.car_x + self.car_size//2 - 5, self.car_y - 20,
-            self.car_x + self.car_size//2 + 5, self.car_y - 10,
-            fill=action_colors.get(self.car_action, "#e74c3c"), outline="white"
-        )
+        self.intersection_canvas.create_oval(self.car_x + self.car_size//2 - 5, self.car_y - 20,
+                                           self.car_x + self.car_size//2 + 5, self.car_y - 10,
+                                           fill=action_colors.get(self.car_action, "#e74c3c"), outline="white")
         
         for car in self.other_cars:
-            self.intersection_canvas.create_rectangle(
-                car["x"], car["y"],
-                car["x"] + self.car_size, car["y"] + self.car_size,
-                fill="#3498db", outline="white", width=1
-            )
+            self.intersection_canvas.create_rectangle(car["x"], car["y"], car["x"] + self.car_size,
+                                                     car["y"] + self.car_size, fill="#3498db", outline="white", width=1)
         
         for ped in self.pedestrians:
             color = "#e74c3c" if ped["crossing"] else "#2ecc71"
-            self.intersection_canvas.create_oval(
-                ped["x"] - 10, ped["y"] - 10,
-                ped["x"] + 10, ped["y"] + 10,
-                fill=color, outline="white", width=1
-            )
+            self.intersection_canvas.create_oval(ped["x"] - 10, ped["y"] - 10, ped["x"] + 10, ped["y"] + 10,
+                                               fill=color, outline="white", width=1)
     
     def draw_utility_bars(self, utilities):
         self.utility_canvas.delete("all")
@@ -467,14 +443,8 @@ class SelfDrivingCarAgent:
     
     def log_message(self, message, msg_type="INFO"):
         timestamp = time.strftime("%H:%M:%S")
-        colors = {
-            "INFO": "#3498db",
-            "STEP": "#9b59b6",
-            "SCENARIO": "#1abc9c",
-            "SETTING": "#f39c12",
-            "WARNING": "#e67e22",
-            "ERROR": "#e74c3c"
-        }
+        colors = {"INFO": "#3498db", "STEP": "#9b59b6", "SCENARIO": "#1abc9c",
+                 "SETTING": "#f39c12", "WARNING": "#e67e22", "ERROR": "#e74c3c"}
         color = colors.get(msg_type, "#7f8c8d")
         self.log_text.insert(tk.END, f"[{timestamp}] ", "timestamp")
         self.log_text.insert(tk.END, f"{message}\n", msg_type)
